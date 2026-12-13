@@ -1,33 +1,38 @@
-#!/usr/bin/env python3
-"""Write a one-line excuse for a wildly overbuilt hello-world config."""
+"""Deliver a one line excuse about a prenup for hello world."""
 
 from pathlib import Path
 
-ENTRY = (
-    "I made hello world sign a prenup, so the 400-line config covers "
-    "separate defaults, joint custody of the exclamation point, "
-    "visitation rights for deprecated greetings, and who keeps the "
-    "indentation if it leaves."
+CLAUSES = (
+    "I made hello world sign a prenup, so the 400-line config covers",
+    "separate defaults, joint custody of the exclamation point,",
+    "visitation rights for deprecated greetings, and who keeps the",
+    "indentation if it leaves.",
 )
+DESTINATION = Path("/output/entry.txt")
+REQUIRED = ("400", "config", "hello world")
 
-OUTPUT_PATH = Path("/output/entry.txt")
+
+def assemble(parts: tuple[str, ...]) -> str:
+    return " ".join(part.strip() for part in parts)
 
 
-def validate(entry: str) -> None:
-    if "\n" in entry or "\r" in entry:
-        raise ValueError("entry must be exactly one line")
-    if not 1 <= len(entry) <= 300:
-        raise ValueError(f"entry length must be 1-300 characters, got {len(entry)}")
-    if not entry.strip():
-        raise ValueError("entry must not be only whitespace")
-    if "400-line config" not in entry or "hello world" not in entry:
-        raise ValueError("entry must mention the 400-line config and hello world")
+def audit(line: str) -> None:
+    checks = (
+        ("\n" not in line and "\r" not in line, "must be a single line"),
+        (1 <= len(line) <= 300, "length must fit 1..300 characters"),
+        (all(word in line for word in REQUIRED), "required words missing"),
+    )
+    for passed, message in checks:
+        if not passed:
+            raise ValueError(message)
 
 
 def main() -> None:
-    validate(ENTRY)
-    OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    OUTPUT_PATH.write_text(ENTRY + "\n", encoding="utf-8")
+    line = assemble(CLAUSES)
+    audit(line)
+    DESTINATION.parent.mkdir(parents=True, exist_ok=True)
+    DESTINATION.write_text(line + "\n", encoding="utf-8")
+    print(f"wrote {len(line)} characters to {DESTINATION}")
 
 
 if __name__ == "__main__":
